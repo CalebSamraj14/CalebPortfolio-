@@ -1,29 +1,44 @@
 import { useRef, useState } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { SKILL_CATEGORIES } from '../data/portfolio';
 import { TechLogo } from './TechLogos';
 
-function RollingSkillCard({ category, index, scrollYProgress }) {
+function RollingSkillCard({ category, index, smoothProgress }) {
   const col = index % 3;
-  // Left column rolls in from left (-140px, -14deg), center from below/scale, right from right (+140px, +14deg)
-  const startX = col === 0 ? -130 : col === 2 ? 130 : 0;
-  const startRotate = col === 0 ? -14 : col === 2 ? 14 : -6;
-  const startY = col === 1 ? 50 : 25;
+  const row = Math.floor(index / 3);
 
-  const x = useTransform(scrollYProgress, [0.08, 0.42], [startX, 0]);
-  const y = useTransform(scrollYProgress, [0.08, 0.42], [startY, 0]);
-  const rotate = useTransform(scrollYProgress, [0.08, 0.42], [startRotate, 0]);
-  const scale = useTransform(scrollYProgress, [0.08, 0.42], [0.88, 1]);
+  // Dramatic wide horizontal & rotational starting positions so the roll-in is unmistakably visible
+  const startX = col === 0 ? -280 : col === 2 ? 280 : row === 0 ? -140 : 140;
+  const startY = row === 0 ? 90 : 140;
+  const startRotateZ = col === 0 ? -24 : col === 2 ? 24 : row === 0 ? -14 : 14;
+  const startRotateY = col === 0 ? 35 : col === 2 ? -35 : 20;
+
+  const x = useTransform(smoothProgress, [0, 0.88], [startX, 0]);
+  const y = useTransform(smoothProgress, [0, 0.88], [startY, 0]);
+  const rotateZ = useTransform(smoothProgress, [0, 0.88], [startRotateZ, 0]);
+  const rotateY = useTransform(smoothProgress, [0, 0.88], [startRotateY, 0]);
+  const scale = useTransform(smoothProgress, [0, 0.88], [0.72, 1]);
+  const opacity = useTransform(smoothProgress, [0, 0.45], [0.15, 1]);
 
   return (
     <motion.div
       layout
-      style={{ x, y, rotate, scale }}
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.45 }}
-      className="relative glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between overflow-hidden"
+      style={{
+        x,
+        y,
+        rotateZ,
+        rotateY,
+        scale,
+        opacity,
+        transformPerspective: 1200,
+      }}
+      className="relative glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between overflow-hidden will-change-transform"
     >
       <div className="relative z-10">
         <div className="flex items-center justify-between mb-5">
@@ -63,7 +78,13 @@ export default function Skills() {
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ['start end', 'center center'],
+    offset: ['start 95%', 'center 48%'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 95,
+    damping: 22,
+    mass: 0.5,
   });
 
   const visibleCategories =
@@ -120,15 +141,19 @@ export default function Skills() {
           ))}
         </div>
 
-        {/* Rolling & Joining Skill Cards Grid */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* 3D Rolling & Joining Skill Cards Grid */}
+        <motion.div
+          layout
+          style={{ perspective: 1200 }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
           <AnimatePresence mode="popLayout">
             {visibleCategories.map((category, catIdx) => (
               <RollingSkillCard
                 key={category.id}
                 category={category}
                 index={catIdx}
-                scrollYProgress={scrollYProgress}
+                smoothProgress={smoothProgress}
               />
             ))}
           </AnimatePresence>
