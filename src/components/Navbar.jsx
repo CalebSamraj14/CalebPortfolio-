@@ -1,12 +1,30 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, Volume2, VolumeX, X } from 'lucide-react';
 import { NAV_ITEMS, PROFILE } from '../data/portfolio';
+import { isSfxEnabled, setSfxEnabled, unlockAudio } from '../utils/soundEffects';
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState('home');
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sfxOn, setSfxOn] = useState(isSfxEnabled());
+
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  const toggleSfx = () => {
+    const next = !sfxOn;
+    setSfxOn(next);
+    setSfxEnabled(next);
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -81,14 +99,26 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden flex h-10 w-10 items-center justify-center rounded-xl glass-panel text-slate-200 hover:text-white"
-          >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          {/* SFX Toggle & Mobile Menu Button */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={toggleSfx}
+              aria-label={sfxOn ? 'Mute sound effects' : 'Enable sound effects'}
+              title={sfxOn ? 'SFX: ON' : 'SFX: OFF'}
+              className="flex h-9 items-center gap-1.5 rounded-xl glass-panel px-3 text-[11px] font-mono-tech text-slate-300 hover:text-white hover:border-blue-400/40 transition-colors"
+            >
+              {sfxOn ? <Volume2 size={14} className="text-blue-400" /> : <VolumeX size={14} className="text-slate-500" />}
+              <span className="hidden sm:inline">{sfxOn ? 'SFX ON' : 'SFX OFF'}</span>
+            </button>
+
+            <button
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="lg:hidden flex h-10 w-10 items-center justify-center rounded-xl glass-panel text-slate-200 hover:text-white"
+            >
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}

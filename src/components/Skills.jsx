@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useInView, useScroll, useTransform } from 'framer-motion';
 import { SKILL_CATEGORIES } from '../data/portfolio';
 import { TechLogo } from './TechLogos';
+import { playGlassBreakSound } from '../utils/soundEffects';
 
 const SHARDS = [
   { id: 1, points: '0,0 18,4 10,20', x: -45, y: -38, r: -42 },
@@ -13,15 +14,37 @@ const SHARDS = [
 ];
 
 export default function Skills() {
+  const sectionRef = useRef(null);
+  const inView = useInView(sectionRef, { once: true, margin: '-120px' });
   const [activeTab, setActiveTab] = useState('all');
   const [shatteredCard, setShatteredCard] = useState(null);
+  const [scrollShattered, setScrollShattered] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  // Horizontal scroll-linked glide motion as the user scrolls down
+  const rowShiftLeft = useTransform(scrollYProgress, [0, 1], [36, -36]);
+
+  useEffect(() => {
+    if (inView && !scrollShattered) {
+      setScrollShattered(true);
+      playGlassBreakSound();
+      setShatteredCard('all-scroll');
+      const t = setTimeout(() => setShatteredCard(null), 950);
+      return () => clearTimeout(t);
+    }
+  }, [inView, scrollShattered]);
 
   const visibleCategories =
     activeTab === 'all'
       ? SKILL_CATEGORIES
       : SKILL_CATEGORIES.filter((cat) => cat.id === activeTab);
 
-  const triggerShatter = (id) => {
+  const triggerShatter = (id, withSound = true) => {
+    if (withSound) playGlassBreakSound();
     setShatteredCard(id);
     setTimeout(() => {
       setShatteredCard((curr) => (curr === id ? null : curr));
@@ -31,6 +54,7 @@ export default function Skills() {
   return (
     <section
       id="skills"
+      ref={sectionRef}
       className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#07080e] bg-tech-grid overflow-hidden"
     >
       <div className="mx-auto max-w-6xl">
@@ -49,7 +73,7 @@ export default function Skills() {
               MY TECHNOLOGY STACK.
             </h2>
             <p className="font-mono-tech text-[11px] text-slate-400">
-              Click or hover any card for glass-shatter motion
+              Click or hover any card for glass-shatter &amp; sound
             </p>
           </div>
         </motion.div>
@@ -81,11 +105,16 @@ export default function Skills() {
           ))}
         </div>
 
-        {/* Skill Categories Grid */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Skill Categories Grid with Scroll-Linked Horizontal Glide */}
+        <motion.div
+          style={{ x: rowShiftLeft }}
+          layout
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
           <AnimatePresence mode="popLayout">
             {visibleCategories.map((category, catIdx) => {
-              const isShattered = shatteredCard === category.id;
+              const isShattered =
+                shatteredCard === category.id || shatteredCard === 'all-scroll';
               return (
                 <motion.div
                   key={category.id}
@@ -106,8 +135,8 @@ export default function Skills() {
                     },
                     duration: 0.3,
                   }}
-                  onClick={() => triggerShatter(category.id)}
-                  onMouseEnter={() => triggerShatter(category.id)}
+                  onClick={() => triggerShatter(category.id, true)}
+                  onMouseEnter={() => triggerShatter(category.id, false)}
                   className="relative glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between overflow-hidden cursor-pointer group"
                 >
                   {/* Glass-Breaking Fracture Web Overlay */}
@@ -122,13 +151,13 @@ export default function Skills() {
                       >
                         <svg
                           viewBox="0 0 200 200"
-                          className="h-full w-full opacity-70"
+                          className="h-full w-full opacity-75"
                           preserveAspectRatio="none"
                         >
                           <path
                             d="M100,100 L20,15 M100,100 L185,25 M100,100 L190,175 M100,100 L15,180 M100,100 L105,5 M100,100 L95,195 M60,55 L95,40 M145,65 L165,110 M55,140 L25,120"
-                            stroke="rgba(255,255,255,0.45)"
-                            strokeWidth="1"
+                            stroke="rgba(255,255,255,0.5)"
+                            strokeWidth="1.1"
                             fill="none"
                           />
                         </svg>
@@ -148,12 +177,12 @@ export default function Skills() {
                                 opacity: 0,
                                 scale: 0.5,
                               }}
-                              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
                             >
                               <polygon
                                 points={shard.points}
                                 fill="rgba(147, 197, 253, 0.35)"
-                                stroke="rgba(255,255,255,0.65)"
+                                stroke="rgba(255,255,255,0.7)"
                                 strokeWidth="0.8"
                               />
                             </motion.svg>

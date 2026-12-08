@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { ChevronDown, ChevronUp, Cpu, ExternalLink, ShieldAlert, CloudSun } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
+import { playGlassBreakSound } from '../utils/soundEffects';
 
 function ProjectIllustration({ type }) {
   if (type === 'incident-system') {
@@ -96,12 +97,22 @@ function ProjectIllustration({ type }) {
 }
 
 export default function Projects() {
+  const sectionRef = useRef(null);
   const [expandedId, setExpandedId] = useState(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  // Smooth horizontal card glide while scrolling vertically
+  const horizontalGlide = useTransform(scrollYProgress, [0, 1], [48, -48]);
 
   return (
     <section
       id="projects"
-      className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#07080e] bg-tech-grid"
+      ref={sectionRef}
+      className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#07080e] bg-tech-grid overflow-hidden"
     >
       <div className="mx-auto max-w-6xl">
         <motion.div
@@ -119,7 +130,10 @@ export default function Projects() {
           </h2>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+        <motion.div
+          style={{ x: horizontalGlide }}
+          className="grid grid-cols-1 lg:grid-cols-3 gap-7"
+        >
           {PROJECTS.map((project, idx) => {
             const isExpanded = expandedId === project.id;
             return (
@@ -165,7 +179,10 @@ export default function Projects() {
 
                 <div className="mt-6 pt-4 border-t border-white/10">
                   <button
-                    onClick={() => setExpandedId(isExpanded ? null : project.id)}
+                    onClick={() => {
+                      playGlassBreakSound();
+                      setExpandedId(isExpanded ? null : project.id);
+                    }}
                     className="flex w-full items-center justify-between text-xs font-mono-tech tracking-wider text-blue-300 hover:text-white transition-colors"
                   >
                     <span>{isExpanded ? 'HIDE DETAILS' : 'VIEW KEY FEATURES'}</span>
@@ -207,7 +224,7 @@ export default function Projects() {
               </motion.article>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
