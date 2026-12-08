@@ -7,6 +7,18 @@ import { PROFILE } from '../data/portfolio';
 export default function Hero() {
   const canvasRef = useRef(null);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const [blasts, setBlasts] = useState([]);
+
+  const spawnBlast = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const id = Date.now() + Math.random();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setBlasts((prev) => [...prev.slice(-4), { id, x, y }]);
+    setTimeout(() => {
+      setBlasts((prev) => prev.filter((b) => b.id !== id));
+    }, 800);
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -69,8 +81,21 @@ export default function Hero() {
     <section
       id="home"
       onMouseMove={handleMouseMove}
+      onClick={spawnBlast}
       className="relative min-h-screen flex items-center pt-28 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden bg-[#050508]"
     >
+      {/* Interactive Click Shockwave Blasts */}
+      {blasts.map((blast) => (
+        <motion.div
+          key={blast.id}
+          initial={{ scale: 0.1, opacity: 0.85 }}
+          animate={{ scale: 6.5, opacity: 0 }}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          style={{ left: blast.x - 40, top: blast.y - 40 }}
+          className="pointer-events-none absolute z-30 h-20 w-20 rounded-full border border-blue-400/70 shadow-[0_0_35px_rgba(59,130,246,0.6)]"
+          aria-hidden="true"
+        />
+      ))}
       {/* Subtle Particle Canvas */}
       <canvas
         ref={canvasRef}

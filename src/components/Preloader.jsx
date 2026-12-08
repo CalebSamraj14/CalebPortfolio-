@@ -1,8 +1,20 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const BLAST_PARTICLES = Array.from({ length: 24 }, (_, i) => {
+  const angle = (i / 24) * Math.PI * 2;
+  const dist = 160 + (i % 4) * 70;
+  return {
+    id: i,
+    x: Math.cos(angle) * dist,
+    y: Math.sin(angle) * dist,
+    size: 3 + (i % 3) * 2,
+  };
+});
+
 export default function Preloader({ onComplete }) {
   const [progress, setProgress] = useState(0);
+  const [blasting, setBlasting] = useState(false);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -14,16 +26,21 @@ export default function Preloader({ onComplete }) {
         }
         return prev + 4;
       });
-    }, 30);
+    }, 28);
 
-    const timer = setTimeout(() => {
+    const blastTimer = setTimeout(() => {
+      setBlasting(true);
+    }, 850);
+
+    const exitTimer = setTimeout(() => {
       setVisible(false);
-      setTimeout(() => onComplete?.(), 500);
-    }, 1250);
+      setTimeout(() => onComplete?.(), 550);
+    }, 1450);
 
     return () => {
       clearInterval(interval);
-      clearTimeout(timer);
+      clearTimeout(blastTimer);
+      clearTimeout(exitTimer);
     };
   }, [onComplete]);
 
@@ -32,11 +49,43 @@ export default function Preloader({ onComplete }) {
       {visible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -24 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#050508] px-6"
+          exit={{ opacity: 0, scale: 1.08 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#050508] px-6 overflow-hidden"
         >
-          <div className="relative flex flex-col items-center text-center">
+          {/* Radial Shockwave Blast Effect at 100% */}
+          {blasting && (
+            <>
+              <motion.div
+                initial={{ scale: 0.1, opacity: 0.9 }}
+                animate={{ scale: 12, opacity: 0 }}
+                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                className="pointer-events-none absolute h-24 w-24 rounded-full border-2 border-blue-400/80 shadow-[0_0_60px_rgba(59,130,246,0.8)]"
+              />
+              <motion.div
+                initial={{ scale: 0.1, opacity: 0.75 }}
+                animate={{ scale: 9, opacity: 0 }}
+                transition={{ duration: 0.65, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                className="pointer-events-none absolute h-24 w-24 rounded-full border border-violet-400/80"
+              />
+              {BLAST_PARTICLES.map((p) => (
+                <motion.span
+                  key={p.id}
+                  initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+                  animate={{ x: p.x, y: p.y, scale: 0, opacity: 0 }}
+                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ width: p.size, height: p.size }}
+                  className="pointer-events-none absolute rounded-full bg-gradient-to-r from-blue-400 to-violet-400"
+                />
+              ))}
+            </>
+          )}
+
+          <motion.div
+            animate={blasting ? { scale: 1.08, opacity: 0 } : { scale: 1, opacity: 1 }}
+            transition={{ duration: 0.45 }}
+            className="relative flex flex-col items-center text-center"
+          >
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -74,7 +123,7 @@ export default function Preloader({ onComplete }) {
             <span className="mt-3 font-mono-tech text-[11px] text-slate-500">
               {progress}%
             </span>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
