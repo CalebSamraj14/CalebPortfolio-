@@ -7,10 +7,10 @@ export default function Education() {
     <section id="education" className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#050508]">
       <div className="mx-auto max-w-6xl">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.45 }}
           className="mb-14"
         >
           <p className="font-mono-tech text-xs tracking-[0.28em] text-blue-400 uppercase mb-3">
@@ -25,10 +25,10 @@ export default function Education() {
           {EDUCATION.map((edu, idx) => (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.55, delay: idx * 0.08 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.4, delay: idx * 0.05 }}
               className="relative glass-panel glass-panel-hover rounded-2xl p-6 sm:p-7"
             >
               <span className="absolute -left-[33px] sm:-left-[49px] top-7 flex h-4 w-4 items-center justify-center rounded-full bg-violet-500 ring-4 ring-[#050508]" />

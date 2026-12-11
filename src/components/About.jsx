@@ -95,9 +95,10 @@ export default function About() {
                 src={PROFILE.portraitEditorial}
                 alt="Caleb Samraj D — Editorial Portrait"
                 loading="lazy"
-                className="w-full aspect-[4/5] object-cover object-top"
+                className="w-full aspect-[4/5] object-cover object-top brightness-[0.92] contrast-[1.05]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050508] via-transparent to-transparent opacity-70" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,transparent_45%,rgba(5,5,8,0.6)_100%)]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050508] via-transparent to-[#050508]/25 opacity-85" />
               <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-slate-300 font-mono-tech">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin size={13} className="text-blue-400" />

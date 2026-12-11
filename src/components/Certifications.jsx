@@ -10,10 +10,10 @@ export default function Certifications() {
     >
       <div className="mx-auto max-w-6xl">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.45 }}
           className="mb-14"
         >
           <p className="font-mono-tech text-xs tracking-[0.28em] text-blue-400 uppercase mb-3">
@@ -28,10 +28,10 @@ export default function Certifications() {
           {CERTIFICATIONS.map((cert, idx) => (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.5, delay: idx * 0.08 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.4, delay: idx * 0.05 }}
               className="glass-panel glass-panel-hover rounded-2xl p-6 flex items-start justify-between gap-4"
             >
               <div className="flex items-start gap-4">

@@ -271,10 +271,11 @@ export default function Hero() {
               <img
                 src={PROFILE.portraitPrimary}
                 alt="Caleb Samraj D — Software Developer"
-                className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                className="h-full w-full object-cover object-top brightness-[0.93] contrast-[1.04] transition-transform duration-700 hover:scale-[1.03]"
               />
-              {/* Bottom gradient vignette */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050508] via-transparent to-transparent opacity-80" />
+              {/* Soft studio vignette for dark-theme integration */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,transparent_42%,rgba(5,5,8,0.65)_100%)]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050508] via-transparent to-[#050508]/25 opacity-90" />
 
               {/* Floating Identity Tag */}
               <div className="absolute bottom-4 left-4 right-4 glass-panel rounded-2xl p-3.5">

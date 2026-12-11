@@ -116,10 +116,10 @@ export default function Projects() {
     >
       <div className="mx-auto max-w-6xl">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.45 }}
           className="mb-14"
         >
           <p className="font-mono-tech text-xs tracking-[0.28em] text-blue-400 uppercase mb-3">
@@ -139,10 +139,10 @@ export default function Projects() {
             return (
               <motion.article
                 key={project.id}
-                initial={{ opacity: 0, y: 28 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.55, delay: idx * 0.1 }}
+                viewport={{ once: true, amount: 0.05 }}
+                transition={{ duration: 0.4, delay: idx * 0.06 }}
                 className="glass-panel glass-panel-hover rounded-3xl p-6 flex flex-col justify-between"
               >
                 <div>

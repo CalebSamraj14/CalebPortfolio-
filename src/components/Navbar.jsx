@@ -56,8 +56,8 @@ export default function Navbar() {
       <nav
         aria-label="Primary Navigation"
         className={`mx-auto max-w-6xl rounded-2xl transition-all duration-300 ${
-          scrolled
-            ? 'glass-panel shadow-2xl shadow-black/50 px-5 py-3'
+          scrolled || mobileOpen
+            ? 'glass-panel bg-[#090b13]/95 shadow-2xl shadow-black/60 px-5 py-3'
             : 'bg-transparent px-3 py-3'
         }`}
       >
@@ -129,7 +129,7 @@ export default function Navbar() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.28, ease: 'easeInOut' }}
-              className="lg:hidden overflow-hidden mt-3 pt-3 border-t border-white/10"
+              className="lg:hidden overflow-hidden mt-3 pt-3 border-t border-white/10 bg-[#090b13]/95 rounded-xl px-2"
             >
               <div className="flex flex-col gap-1 pb-2">
                 {NAV_ITEMS.map((item) => {
